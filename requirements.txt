@@ -1,0 +1,23 @@
+# Core ML / CUDA
+torch==2.2.2+cu121           # Stable CUDA 12.1 build (compatible with older GPUs)
+torchaudio==2.2.2+cu121
+torchvision==0.17.2+cu121
+--extra-index-url https://download.pytorch.org/whl/cu121
+
+# ---- Whisper (speech-to-text) ----
+openai-whisper==20240927     # ✅ latest compatible version on PyPI
+
+# Video / Audio processing
+moviepy==1.0.3
+ffmpeg-python==0.2.0
+
+# Core dependencies and stability pins
+numpy<2                      # Prevent crashes with NumPy 2.x
+setuptools<81                # Avoid pkg_resources deprecation warning
+typing-extensions>=4.10.0    # Fix PyTorch typing issues
+tqdm>=4.65.0                 # Progress bars used by Whisper
+numba>=0.57.0                # Optional speedup for Whisper
+
+# Utilities
+requests>=2.31.0
+argparse>=1.4.0
