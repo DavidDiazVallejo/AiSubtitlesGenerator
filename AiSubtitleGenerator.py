@@ -21,6 +21,7 @@ def parse_arguments():
                         help="devices (gpu, cpu)")
     parser.add_argument("--language", type=str, help="Language of audio track")
     parser.add_argument("--keepaudio", type=bool, help="keep audio track")
+    parser.add_argument("--audiofile", type=str, help="use this audio track")
 
 
     # Parse arguments
@@ -43,6 +44,7 @@ def extract_audio_from_video(video_path):
 
     clip.audio.write_audiofile(tmp_audio_path, codec="pcm_s16le")
     clip.close()
+    print(f"tmp = {tmp.name}. tmp_audio_path = {tmp_audio_path}")
     audio = whisper.load_audio(tmp_audio_path)
     return audio, tmp_audio_path
 
@@ -93,7 +95,7 @@ def check_language(_lang):
         if data[_lang.lower()] is None:
             raise Exception(f"{_lang} language code iso-639-1 is invalid")
 
-def extract_subtitles_from_video(_input, _output, _model, _device, _lang, _keep_audio):
+def extract_subtitles_from_video(_input, _output, _model, _device, _lang, _keep_audio, _audiofile):
     stats_file = open_stats_file(_input, _output)
     try:
         check_language(_lang)
@@ -106,13 +108,18 @@ def extract_subtitles_from_video(_input, _output, _model, _device, _lang, _keep_
         output_message(stats_file, get_time_message("loading whisper", ini_time, time.time()))
         output_message(stats_file, "Running on device: " + device + "\n")
 
-        ini_time = time.time()
-        audio_byte, audio_path = extract_audio_from_video(_input)
-        output_message(stats_file, get_time_message("extracting audio from video", ini_time, time.time()))
+        if _audiofile:
+            output_message(stats_file, get_time_message("Using an audio file no extraction", 0, 0))
+            audio_byte = whisper.load_audio(_audiofile)
+            audio_path = _audiofile
+        else:    
+            ini_time = time.time()
+            audio_byte, audio_path = extract_audio_from_video(_input)
+            output_message(stats_file, get_time_message("extracting audio from video", ini_time, time.time()))
 
         output_message(stats_file, "🧠 Transcribing audio with Whisper (auto language detection)...\n")
         ini_time = time.time()
-        result = model.transcribe(audio_byte, word_timestamps=True, language=_lang)
+        result = model.transcribe(audio_byte, word_timestamps=True, language=_lang, verbose=True)
         output_message(stats_file, get_time_message("transcribing audio", ini_time, time.time()))
 
         language = result.get("language", "unknown")
@@ -137,7 +144,7 @@ def extract_subtitles_from_video(_input, _output, _model, _device, _lang, _keep_
 
 def main():
     args = parse_arguments()
-    extract_subtitles_from_video(args.input, args.output, args.model, args.device, args.language, args.keepaudio)
+    extract_subtitles_from_video(args.input, args.output, args.model, args.device, args.language, args.keepaudio, args.audiofile)
 
 
 if __name__ == "__main__":

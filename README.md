@@ -2,8 +2,8 @@
 ## Option 1: Using venv (built-in, standard way)
 
 1. Open a terminal in your project folder.
-2. Create virtual environment: ```python -m venv env```
-3. Activate environment: ```env\Scripts\activate```
+2. Create virtual environment: ```python -m venv env``` or ```python3 -m venv env```
+3. Activate environment: ```env\Scripts\activate``` or ```./env/bin/activate``` (Linux/Mac)
 4. Once activated, your terminal prompt will change, showing something like:'(env) C:\Users\you\project>'
 5. Install packages inside this environment: ```pip install numpy pandas```
 6. Deactivate the environment when done: ```deactivate```
@@ -11,8 +11,8 @@
 ## Option 2: Using conda (if you use Anaconda or Miniconda)
 * Create environment with Conda
 ```bash
-conda create --name myenv python=3.11
-conda activate myenv
+conda create --name env python=3.11
+conda activate env
 ```
 * Install packages as normal
 ```bash
@@ -77,4 +77,15 @@ if torch.cuda.is_available():
 ## Command example
  python AiSubtitleGenerator.py --input "D:\Users\david\Videos\YoSoyTuEn2020.mp4" --output "YoDelFuturo3.srt" --model medium --device gpu
  
- python AiSubtitleGenerator.py --input "D:\Users\david\Downloads\eMule\Incoming\Perfectos Desconocidos.avi" --output "Perfectos_Desconocidos_es.srt" --model medium --device gpu --language es --keepaudio True
+ python AiSubtitleGenerator.py --input "/mnt/ce7ba2d2-3cb1-4fe6-9d3f-63415f1dad66/home/david/Videos/Perfectos Desconocidos.avi" --output "Perfectos_Desconocidos_es.srt" --model medium --device gpu --language es --keepaudio True
+ 
+## Troubleshooting
+### 1. If you get an error: FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'
+Check if ffmpeg is installed and in your PATH. You can check by running:
+```bash
+ which ffmpeg
+ ```
+If it is not installed, you can install it using your package manager. For example, on Ubuntu:
+```bash
+conda install -c conda-forge ffmpeg
+```
